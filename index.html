@@ -330,7 +330,7 @@ h1{font-size:40px;line-height:1.05;font-style:italic;font-weight:700;color:var(-
       <span class="corner c1">🎄</span><span class="corner c2">🎄</span><span class="corner c3">🎁</span><span class="corner c4">🎁</span>
       <h2 id="letTitle"></h2>
       <p id="letText"></p>
-      <div class="sign" id="sign">With Love, Your Secret Santa ❤️</div>
+      <div class="sign" id="sign">With Love, Krexsims ❤️</div>
     </div>
     </div>
     <button class="btn" id="backBtn">Back to Names</button>
@@ -380,7 +380,7 @@ const photos = {
   "Angkol Balong": ["angkol-balong1.jpg", "angkol-balong2.jpg"],
   "Gayle": ["gayle1.jpg", "gayle2.jpg"]
 };
-const SIGNATURE = "With Love, Your Secret Santa ❤️"; // change in the HTML too if needed
+const SIGNATURE = "With Love, Krexsims ❤️"; // change in the HTML too if needed
 /* ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -393,7 +393,7 @@ $('lights').innerHTML = '<i></i>'.repeat(40);
 /* names */
 Object.keys(gifts).forEach(n=>{
   const b=document.createElement('button');
-  b.className='name'; b.type='button'; b.textContent='🎄 '+n;
+  b.className='name'; b.type='button'; b.textContent=n;
   b.addEventListener('click',()=>openEnvelope(n));
   namesBox.appendChild(b);
 });
