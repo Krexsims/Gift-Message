@@ -199,6 +199,9 @@ button.gift:focus-visible{outline:3px solid var(--gold2);outline-offset:6px;bord
   transform:scale(.85);opacity:0;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .35s}
 .vidov.show .vidbox{transform:none;opacity:1}
 .vidbox video{display:block;width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;background:#000}
+.vidstat{padding:8px 12px;text-align:center;font-size:14px;color:var(--cream);background:#000}
+.vidstat:empty{display:none}
+.vidstat a{color:var(--gold2)}
 .vidmsg{padding:40px 20px;text-align:center;font-size:17px;color:var(--cream)}
 .vidmsg[hidden],.vidbox video[hidden]{display:none}
 /* ===== Shared defaults for desktop-only extras ===== */
@@ -356,7 +359,8 @@ button.gift:focus-visible{outline:3px solid var(--gold2);outline-offset:6px;bord
 <div class="ov vidov" id="vidOv" role="dialog" aria-modal="true" aria-label="Memory video">
   <button class="x" id="vidClose" type="button" aria-label="Close video">✕</button>
   <div class="vidbox">
-    <video id="vid" controls playsinline webkit-playsinline preload="none" controlslist="nodownload"></video>
+    <video id="vid" controls playsinline webkit-playsinline preload="auto" controlslist="nodownload"></video>
+    <p class="vidstat" id="vidStat"></p>
     <p class="vidmsg" id="vidMsg" hidden></p>
   </div>
 </div>
@@ -482,14 +486,23 @@ lbOv.addEventListener('click',closeLb);
 
 /* ===== memory video: tap the gift ===== */
 const vidOv=$('vidOv'), vid=$('vid'), vidMsg=$('vidMsg');
+/* tries the name exactly as typed first, then all-lowercase (GitHub cares about capital letters) */
+let VIDEO_TRY=[], vidTry=0, statTimer=null;
+const vidStat=$('vidStat');
+function stat(html){ vidStat.innerHTML=html||''; }
+function clearStat(){ clearTimeout(statTimer); stat(''); }
 function openVideo(){
-  if(!vid.getAttribute('src')) vid.src=VIDEO_FILE;
+  if(!VIDEO_TRY.length) VIDEO_TRY=[...new Set([VIDEO_FILE,VIDEO_FILE.toLowerCase()])];
+  if(vid.error || !vid.getAttribute('src')){ vidTry=0; vid.src=VIDEO_TRY[0]; }
   vid.hidden=false; vidMsg.hidden=true;
+  stat('Loading your video…'); clearTimeout(statTimer);
+  statTimer=setTimeout(()=>{ if(vid.readyState<3) stat('Still loading… tap ▶ to play, or <a href="'+VIDEO_TRY[vidTry]+'" target="_blank" rel="noopener">open the video directly</a>.'); },8000);
   lock(); vidOv.classList.add('show');
   if(window.bgm) bgm.hold();                       // song stops while the video plays
   const p=vid.play(); if(p&&p.catch) p.catch(()=>{});
 }
 function closeVideo(){
+  clearStat();
   vid.pause(); try{ vid.currentTime=0; }catch(e){}
   vidOv.classList.remove('show'); setTimeout(unlock,420);
   if(window.bgm) bgm.release();                    // song continues
@@ -498,9 +511,15 @@ $('giftBtn').addEventListener('click',openVideo);
 $('vidClose').addEventListener('click',closeVideo);
 vidOv.addEventListener('click',e=>{ if(e.target===vidOv) closeVideo(); });
 vid.addEventListener('play',()=>{ if(window.bgm) bgm.hold(); });
+vid.addEventListener('loadeddata',clearStat);
+vid.addEventListener('playing',clearStat);
 vid.addEventListener('ended',()=>{ if(window.bgm) bgm.release(); });   // video finished -> song continues
 vid.addEventListener('error',()=>{
-  vid.hidden=true; vidMsg.textContent='Video not found: '+VIDEO_FILE; vidMsg.hidden=false;
+  if(vidTry<VIDEO_TRY.length-1){ vid.src=VIDEO_TRY[++vidTry]; const p=vid.play(); if(p&&p.catch) p.catch(()=>{}); return; }
+  vid.hidden=true; vidMsg.hidden=false; clearStat();
+  vidMsg.innerHTML='Sorry, the video could not be played.<br><small style="opacity:.8">Looked for: '+VIDEO_TRY.join(' / ')+
+    '<br>Make sure it is in the same folder as index.html and saved as an H.264 MP4.</small><br>'+
+    '<a href="'+VIDEO_TRY[0]+'" target="_blank" rel="noopener" style="color:var(--gold2)">Open the video file directly</a>';
   if(window.bgm) bgm.release();
 });
 
