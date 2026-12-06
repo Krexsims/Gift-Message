@@ -35,13 +35,13 @@ body.lock{overflow:hidden}
 .lights i:nth-child(4n){background:#fff3c4;box-shadow:0 0 12px 3px #fff3c4;animation-delay:1.5s}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
 /* decorations */
-.orn{position:absolute;top:34px;font-size:26px;transform-origin:top center;animation:swing 4s ease-in-out infinite;z-index:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.orn{position:absolute;top:34px;font-size:26px;transform-origin:top center;animation:swing 4s ease-in-out infinite;z-index:-1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
 .orn::before{content:"";display:block;width:1px;height:26px;background:var(--gold);margin:0 auto}
 .o1{left:14%}.o2{right:14%;animation-delay:1.2s}.o3{left:50%;margin-left:-13px;animation-delay:2.2s;top:36px}
 @keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
 /* home */
 .home{position:relative;z-index:1;width:100%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:30px}
-h1{font-size:40px;line-height:1.05;font-style:italic;font-weight:700;color:var(--gold2);
+h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic;font-weight:700;color:var(--gold2);
   text-shadow:0 0 18px rgba(227,189,98,.55),0 2px 0 #6b4d12}
 .sub{margin-top:8px;font-size:16px;color:var(--cream);opacity:.92}
 .gift{font-size:64px;margin:10px 0 2px;animation:bounce 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
