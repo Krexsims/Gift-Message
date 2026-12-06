@@ -44,7 +44,7 @@ body.lock{overflow:hidden}
 h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic;font-weight:700;color:var(--gold2);
   text-shadow:0 0 18px rgba(227,189,98,.55),0 2px 0 #6b4d12}
 .sub{margin-top:8px;font-size:16px;color:var(--cream);opacity:.92}
-.gift{font-size:64px;margin:10px 0 2px;animation:bounce 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.gift{font-size:64px;margin:22px 0 2px;animation:bounce 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 .gift span{display:inline-block;animation:wiggle 2.4s ease-in-out infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px)}}
 @keyframes wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
@@ -186,6 +186,21 @@ h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic
 .lb img{display:block;position:absolute;left:6.9%;top:6.4%;width:86.2%;height:72.7%;object-fit:cover;object-position:center;background:#eee;border-radius:2px}
 .lb figcaption{position:absolute;left:0;right:0;bottom:0;height:20.9%;margin:0;display:flex;align-items:center;justify-content:center;font:italic clamp(18px,5vw,24px) Georgia,serif;color:var(--ink)}
 @media (max-height:520px){.pol{display:none}.stage.ph{margin:0}.stage.ph .letter{padding:26px 24px 20px;max-height:calc(100dvh - 100px)}}
+/* clickable gift + memory video */
+button.gift{position:relative;background:none;border:0;padding:0;font-family:inherit;color:inherit;cursor:pointer;line-height:1}
+button.gift::after{content:"▶";position:absolute;right:-6px;bottom:8px;width:26px;height:26px;border-radius:50%;
+  background:var(--red2);border:1.5px solid var(--gold);color:var(--cream);font-size:11px;
+  display:flex;align-items:center;justify-content:center;padding-left:2px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+button.gift:focus-visible{outline:3px solid var(--gold2);outline-offset:6px;border-radius:12px}
+.vidhint{font-size:12.5px;font-style:italic;color:var(--cream);opacity:.8;margin:-2px 0 8px}
+.vidov{z-index:50}
+.vidbox{position:relative;width:min(94vw,960px);border:2px solid var(--gold);border-radius:16px;overflow:hidden;background:#000;
+  box-shadow:0 20px 60px rgba(0,0,0,.75),0 0 0 6px rgba(227,189,98,.12);
+  transform:scale(.85);opacity:0;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .35s}
+.vidov.show .vidbox{transform:none;opacity:1}
+.vidbox video{display:block;width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;background:#000}
+.vidmsg{padding:40px 20px;text-align:center;font-size:17px;color:var(--cream)}
+.vidmsg[hidden],.vidbox video[hidden]{display:none}
 /* ===== Shared defaults for desktop-only extras ===== */
 .gs,.o4,.o5,.c3,.c4{display:none}
 
@@ -269,7 +284,7 @@ h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic
   .stage.ph .letter{padding-top:116px;padding-bottom:116px;max-height:calc(100vh - 215px);max-height:calc(100dvh - 215px)}
 }
 @media (min-width:768px) and (max-height:520px){
-  .home{padding:16px 24px}.gift{display:none}.sub{margin-top:4px}.hint{margin-bottom:8px}
+  .home{padding:16px 24px}.gift{font-size:38px;margin:4px 0 0}.vidhint{display:none}.sub{margin-top:4px}.hint{margin-bottom:8px}
   .box{padding:12px;gap:10px}.name{padding:12px 10px;font-size:17px}
   .env{transform:scale(1);margin:80px auto 20px}.env.open{transform:scale(1.1)}
   .letter{padding:26px 40px 20px;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
@@ -295,7 +310,8 @@ h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic
   <main class="home">
     <h1>Merry Christmas!</h1>
     <p class="sub">A Special Christmas Surprise Awaits You!</p>
-    <div class="gift"><span>🎁</span></div>
+    <button class="gift" id="giftBtn" type="button" aria-label="Tap to watch a special video"><span>🎁</span></button>
+    <p class="vidhint">Tap the gift to watch a special video 🎬</p>
     <p class="hint">Find your name to open your special gift.</p>
     <div class="box" id="names" aria-label="List of names"></div>
     <div class="scrollhint" id="scrollHint">Scroll down for more names ▾</div>
@@ -334,6 +350,14 @@ h1{position:relative;z-index:2;font-size:40px;line-height:1.05;font-style:italic
     </div>
     </div>
     <button class="btn" id="backBtn">Back to Names</button>
+  </div>
+</div>
+
+<div class="ov vidov" id="vidOv" role="dialog" aria-modal="true" aria-label="Memory video">
+  <button class="x" id="vidClose" type="button" aria-label="Close video">✕</button>
+  <div class="vidbox">
+    <video id="vid" controls playsinline webkit-playsinline preload="none" controlslist="nodownload"></video>
+    <p class="vidmsg" id="vidMsg" hidden></p>
   </div>
 </div>
 
@@ -419,7 +443,7 @@ addEventListener('resize',checkMore); addEventListener('load',checkMore);
 checkMore(); setTimeout(checkMore,400);
 
 function lock(){document.body.classList.add('lock')}
-function unlock(){ if(!envOv.classList.contains('show') && !letOv.classList.contains('show')) document.body.classList.remove('lock'); }
+function unlock(){ if(!envOv.classList.contains('show') && !letOv.classList.contains('show') && !vidOv.classList.contains('show')) document.body.classList.remove('lock'); }
 
 function openEnvelope(name){
   current=name; opened=false;
@@ -456,6 +480,30 @@ function closeLb(){ lbOv.classList.remove('show'); }
 ['pol1','pol2'].forEach(id=>$(id).addEventListener('click',e=>openLb(e.currentTarget.dataset.src)));
 lbOv.addEventListener('click',closeLb);
 
+/* ===== memory video: tap the gift ===== */
+const vidOv=$('vidOv'), vid=$('vid'), vidMsg=$('vidMsg');
+function openVideo(){
+  if(!vid.getAttribute('src')) vid.src=VIDEO_FILE;
+  vid.hidden=false; vidMsg.hidden=true;
+  lock(); vidOv.classList.add('show');
+  if(window.bgm) bgm.hold();                       // song stops while the video plays
+  const p=vid.play(); if(p&&p.catch) p.catch(()=>{});
+}
+function closeVideo(){
+  vid.pause(); try{ vid.currentTime=0; }catch(e){}
+  vidOv.classList.remove('show'); setTimeout(unlock,420);
+  if(window.bgm) bgm.release();                    // song continues
+}
+$('giftBtn').addEventListener('click',openVideo);
+$('vidClose').addEventListener('click',closeVideo);
+vidOv.addEventListener('click',e=>{ if(e.target===vidOv) closeVideo(); });
+vid.addEventListener('play',()=>{ if(window.bgm) bgm.hold(); });
+vid.addEventListener('ended',()=>{ if(window.bgm) bgm.release(); });   // video finished -> song continues
+vid.addEventListener('error',()=>{
+  vid.hidden=true; vidMsg.textContent='Video not found: '+VIDEO_FILE; vidMsg.hidden=false;
+  if(window.bgm) bgm.release();
+});
+
 let finishTyping=null;
 $('letter').addEventListener('click',()=>{ if(finishTyping) finishTyping(); });
 function showLetter(name){
@@ -488,22 +536,25 @@ $('envClose').addEventListener('click',closeEnvelope);
 $('letClose').addEventListener('click',closeLetter);
 $('backBtn').addEventListener('click',closeLetter);
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ if(lbOv.classList.contains('show')) return closeLb(); if(letOv.classList.contains('show')) closeLetter(); else if(envOv.classList.contains('show')) closeEnvelope(); }
+  if(e.key==='Escape'){ if(vidOv.classList.contains('show')) return closeVideo(); if(lbOv.classList.contains('show')) return closeLb(); if(letOv.classList.contains('show')) closeLetter(); else if(envOv.classList.contains('show')) closeEnvelope(); }
 });
 /* block background touch-scroll while a popup is open (letter/box still scroll) */
 document.addEventListener('touchmove',e=>{
-  if(document.body.classList.contains('lock') && !e.target.closest('.letter')) e.preventDefault();
+  if(document.body.classList.contains('lock') && !e.target.closest('.letter,.vidov')) e.preventDefault();
 },{passive:false});
 
 /* ============ BACKGROUND MUSIC ============ */
 const MUSIC_FILE = "music.mp3";   // <- the name of your mp3 (same folder as index.html)
+const VIDEO_FILE = "memory.mp4"; // <- your memory video (same folder as index.html)
 const MUSIC_VOLUME = 0.6;         // 0 (silent) to 1 (full)
 (function(){
   const audio=new Audio(MUSIC_FILE);
   audio.loop=true; audio.volume=MUSIC_VOLUME; audio.preload='auto';
   const evs=['pointerdown','touchstart','touchend','click','keydown','wheel','scroll'];
   function cleanup(){ evs.forEach(ev=>document.removeEventListener(ev,unlock,true)); }
+  let hold=false;               // true while the memory video is playing
   function start(){
+    if(hold) return;
     const p=audio.play();
     if(p&&p.then) p.then(cleanup).catch(()=>{});
   }
@@ -513,6 +564,8 @@ const MUSIC_VOLUME = 0.6;         // 0 (silent) to 1 (full)
   evs.forEach(ev=>document.addEventListener(ev,unlock,true));
   start();                       // plays immediately if the browser allows it
   addEventListener('load',start);
+  /* lets the video pause the song and give it back afterwards */
+  window.bgm={ hold(){ hold=true; audio.pause(); }, release(){ hold=false; start(); } };
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) audio.pause(); else start();
   });
